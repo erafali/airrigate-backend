@@ -1,3 +1,6 @@
+import hashlib
+import json
+
 from datetime import datetime, timezone, timedelta
 
 from sqlalchemy.orm import Session
@@ -93,6 +96,36 @@ def reading_exists(db: Session, device_id: str, seq: int):
         is not None
     )
 
+def create_rejection_fingerprint(
+    farm_id: int,
+    reason: str,
+    raw_payload: dict
+):
+    """
+
+    Create a consistent SHA-256 fingerprint for a rejected reading.
+    Identical payloads from the same farm with the same reason
+    produce the same fingerprint.
+
+    """
+
+
+    fingerprint_data = {
+        "farm_id": farm_id,
+        "reason": reason,
+        "payload": raw_payload
+    }
+
+    canonical_data = json.dumps(
+        fingerprint_data,
+        sort_keys=True,
+        separators=(",", ":")
+    )
+
+    return hashlib.sha256(
+        canonical_data.encode("utf-8")
+    ).hexdigest()
+
 
 
 
@@ -140,16 +173,35 @@ def process_telemetry_batch(
                 else:
                     reason = None
 
-            # Save invalid readings with their rejection reason.
+                        # Save invalid readings without storing the same
+            # rejection more than once.
             if reason is not None:
-                db.add(
-                    Rejection(
-                        farm_id=farm.id,
-                        raw_payload=raw_payload,
-                        reason=reason
-                    )
+
+                fingerprint = create_rejection_fingerprint(
+                    farm.id,
+                    reason,
+                    raw_payload
                 )
 
+                try:
+                    with db.begin_nested():
+                        db.add(
+                            Rejection(
+                                farm_id=farm.id,
+                                raw_payload=raw_payload,
+                                reason=reason,
+                                fingerprint=fingerprint
+                            )
+                        )
+
+                        db.flush()
+
+                except IntegrityError:
+                    # This rejection has already been recorded.
+                    pass
+
+                # Count it as rejected for this request, even if
+                # its rejection record already exists.
                 rejected += 1
                 continue
 

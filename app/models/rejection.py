@@ -1,4 +1,3 @@
-
 from sqlalchemy import Column, Integer, DateTime, ForeignKey, String, JSON
 from sqlalchemy.sql import func
 
@@ -26,3 +25,6 @@ class Rejection(Base):
     raw_payload = Column(JSON, nullable=False)
 
     reason = Column(String, nullable=False, index=True)
+
+    # Prevent the same rejected reading from being stored twice.
+    fingerprint = Column(String(64), nullable=False, unique=True, index=True)
