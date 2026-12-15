@@ -106,7 +106,7 @@ alembic upgrade head
 ### 7. Seed the database
 
 ```powershell
-python scripts/seed_db.py
+python -m scripts.seed_db
 ```
 
 ### 8. Start the API
