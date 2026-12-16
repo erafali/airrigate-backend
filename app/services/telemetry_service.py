@@ -137,10 +137,10 @@ def process_telemetry_batch(
 ):
     accepted = 0
     duplicates = 0
-    rejected = 0
+    rejected = []
 
     try:
-        for reading in readings:
+        for index, reading in enumerate(readings):
 
             # Preserve the original reading as JSON data.
             raw_payload = reading.model_dump(mode="json")
@@ -173,7 +173,7 @@ def process_telemetry_batch(
                 else:
                     reason = None
 
-                        # Save invalid readings without storing the same
+            # Save invalid readings without storing the same
             # rejection more than once.
             if reason is not None:
 
@@ -202,7 +202,10 @@ def process_telemetry_batch(
 
                 # Count it as rejected for this request, even if
                 # its rejection record already exists.
-                rejected += 1
+                rejected.append({
+                    "index": index,
+                    "reason": reason
+                })
                 continue
 
             # Rule 5: Skip readings that already exist.

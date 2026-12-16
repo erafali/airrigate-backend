@@ -20,4 +20,4 @@ class GapItem(BaseModel):
 
     from_ts: datetime = Field(alias="from")
     to_ts: datetime = Field(alias="to")
-    missing_slots: int
+    missing_readings: int

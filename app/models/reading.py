@@ -30,7 +30,7 @@ class Reading(Base):
 
     value = Column(Float, nullable=False)
 
-    __table_args__ = (
+    __table_args__ = (  # prevent duplicate readings
         UniqueConstraint(
             "device_id",
             "seq",

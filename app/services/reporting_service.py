@@ -110,13 +110,39 @@ def get_zone_daily(db, zone_id, from_date, to_date):
     return reports
 
 
-def get_zone_irrigation_events(db, zone_id):
+
+def get_zone_irrigation_events(db, zone_id, from_date, to_date):
+    result = (
+        db.query(Zone, Farm)
+        .join(Farm, Zone.farm_id == Farm.id)
+        .filter(Zone.id == zone_id)
+        .first()
+    )
+
+    if result is None:
+        return None
+
+    zone, farm = result
+    farm_timezone = ZoneInfo(farm.timezone)
+
+    start_local = datetime.combine(
+        from_date, time.min, tzinfo=farm_timezone
+    )
+    end_local = datetime.combine(
+        to_date + timedelta(days=1), time.min, tzinfo=farm_timezone
+    )
+
+    start_utc = start_local.astimezone(timezone.utc)
+    end_utc = end_local.astimezone(timezone.utc)
+
     readings = (
         db.query(Reading, Device)
         .join(Device, Reading.device_id == Device.id)
         .filter(
             Device.zone_id == zone_id,
             Device.type == "flow_meter",
+            Reading.ts >= start_utc,
+            Reading.ts < end_utc,
         )
         .order_by(Device.id, Reading.ts, Reading.id)
         .all()

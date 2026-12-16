@@ -1,5 +1,6 @@
 
 import json
+import os
 from pathlib import Path
 
 from app.database import SessionLocal
@@ -11,6 +12,17 @@ SEED_FILE = BASE_DIR / "data" / "seed.json"
 
 
 def seed_database():
+    gateway_keys = {
+        "Green Acres": os.getenv("GREEN_ACRES_GATEWAY_KEY"),
+        "Hill Orchard": os.getenv("HILL_ORCHARD_GATEWAY_KEY"),
+    }
+
+    if not all(gateway_keys.values()):
+        raise ValueError(
+            "Please set GREEN_ACRES_GATEWAY_KEY and "
+            "HILL_ORCHARD_GATEWAY_KEY environment variables."
+        )
+
     with open(SEED_FILE, "r", encoding="utf-8") as file:
         seed_data = json.load(file)
 
@@ -18,19 +30,27 @@ def seed_database():
 
     try:
         for farm_data in seed_data["farms"]:
-            # Avoid inserting a farm that already exists.
             farm = db.query(Farm).filter_by(
-                gateway_key=farm_data["gateway_key"]
+                name=farm_data["name"]
             ).first()
+
+            gateway_key = gateway_keys.get(farm_data["name"])
+
+            if gateway_key is None:
+                raise ValueError(
+                    f"No gateway key configured for {farm_data['name']}."
+                )
 
             if farm is None:
                 farm = Farm(
                     name=farm_data["name"],
                     timezone=farm_data["timezone"],
-                    gateway_key=farm_data["gateway_key"],
+                    gateway_key=gateway_key,
                 )
                 db.add(farm)
                 db.flush()
+            else:
+                farm.gateway_key = gateway_key
 
             for zone_data in farm_data["zones"]:
                 zone = db.query(Zone).filter_by(

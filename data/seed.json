@@ -3,7 +3,6 @@
     {
       "name": "Green Acres",
       "timezone": "Asia/Kolkata",
-      "gateway_key": "ga-gw-7f3c91",
       "zones": [
         {
           "name": "Zone 1",
@@ -38,7 +37,6 @@
     {
       "name": "Hill Orchard",
       "timezone": "Asia/Kolkata",
-      "gateway_key": "ho-gw-22b8e0",
       "zones": [
         {
           "name": "Zone A",

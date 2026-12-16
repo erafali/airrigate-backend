@@ -36,7 +36,7 @@ def test_device_gaps_detected(client):
     gaps = response.json()
 
     assert len(gaps) == 1
-    assert gaps[0]["missing_slots"] == 3
+    assert gaps[0]["missing_readings"] == 3
 
 
 def test_unknown_device_returns_404(client):

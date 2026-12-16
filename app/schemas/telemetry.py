@@ -1,5 +1,4 @@
 
-from datetime import datetime
 from typing import List
 
 from pydantic import BaseModel
@@ -16,7 +15,12 @@ class TelemetryBatch(BaseModel):
     readings: List[TelemetryReading]
 
 
+class RejectedTelemetryItem(BaseModel):
+    index: int
+    reason: str
+
+
 class TelemetryResponse(BaseModel):
     accepted: int
     duplicates: int
-    rejected: int
+    rejected: List[RejectedTelemetryItem]

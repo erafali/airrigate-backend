@@ -108,7 +108,7 @@ def get_device_gaps(db: Session, device_id: str):
         difference = current.ts - previous.ts
 
         if difference > timedelta(minutes=30):
-            missing_slots = max(
+            missing_readings = max(
                 0,
                 math.ceil(
                     difference.total_seconds() / 900
@@ -118,7 +118,7 @@ def get_device_gaps(db: Session, device_id: str):
             gaps.append({
                 "from": previous.ts.astimezone(timezone.utc),
                 "to": current.ts.astimezone(timezone.utc),
-                "missing_slots": missing_slots
+                "missing_readings": missing_readings
             })
 
     return gaps

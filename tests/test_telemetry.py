@@ -18,7 +18,7 @@ def test_valid_telemetry_is_accepted(client):
     assert response.json() == {
         "accepted": 1,
         "duplicates": 0,
-        "rejected": 0,
+        "rejected": [],
     }
 
 
@@ -99,7 +99,7 @@ def test_unknown_device_is_rejected(client):
     )
 
     assert response.status_code == 200
-    assert response.json()["rejected"] == 1
+    assert response.json()["rejected"] == [{"index": 0, "reason": "unknown_device"}]
 
     rejections = client.get("/farms/1/rejections")
 
@@ -127,7 +127,7 @@ def test_out_of_range_reading_is_rejected(client):
     )
 
     assert response.status_code == 200
-    assert response.json()["rejected"] == 1
+    assert response.json()["rejected"] == [{"index": 0, "reason": "out_of_range"}]
 
 from datetime import datetime, timedelta, timezone
 
@@ -149,7 +149,7 @@ def test_invalid_timestamp_is_rejected(client):
     )
 
     assert response.status_code == 200
-    assert response.json()["rejected"] == 1
+    assert response.json()["rejected"] == [{"index": 0, "reason": "invalid_timestamp"}]
 
     rejections = client.get("/farms/1/rejections").json()
     assert any(item["reason"] == "invalid_timestamp" for item in rejections)
@@ -176,7 +176,7 @@ def test_future_timestamp_is_rejected(client):
     )
 
     assert response.status_code == 200
-    assert response.json()["rejected"] == 1
+    assert response.json()["rejected"] == [{"index": 0, "reason": "future_timestamp"}]
 
     rejections = client.get("/farms/1/rejections").json()
     assert any(item["reason"] == "future_timestamp" for item in rejections)
